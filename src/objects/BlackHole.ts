@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { accretionDiskShader, photonRingShader } from '../shaders';
 
-const EVENT_HORIZON_RADIUS = 1.5;
+export const EVENT_HORIZON_RADIUS = 1.5;
 const PHOTON_RING_RADIUS = 1.82;
 const DISK_INNER_RADIUS = 1.62;
 const DISK_OUTER_RADIUS = 7.4;
