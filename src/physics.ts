@@ -1,13 +1,14 @@
+import type { UpgradeMultipliers } from './game/ProgressStore';
 import { EVENT_HORIZON_RADIUS } from './objects/BlackHole';
 
 export const INITIAL_SHIP_RADIUS = 28.0;
-export const GRAVITY_STRENGTH = 2800.0;
+export const GRAVITY_STRENGTH = 22500.0;
 export const NORMAL_THRUST_ACCEL = 16.0;
 export const BOOST_THRUST_ACCEL = 34.0;
 export const ACTIVE_DAMPING = 1.35;
 export const IDLE_DAMPING = 2.9;
 export const HEADING_TURN_RESPONSE = 9.5;
-export const MAX_ABSOLUTE_SPEED = 38.0;
+export const MAX_ABSOLUTE_SPEED = 52.0;
 export const PHYSICS_FIXED_DT = 1 / 120;
 export const MAX_PHYSICS_SUBSTEPS = 8;
 
@@ -75,14 +76,15 @@ export function createInitialShipState(): ShipPhysicsState {
 }
 
 /**
- * Semi-arcade 2.5D flight integrator in the Y=0 plane with inertial dampeners
- * and steep inverse-cube black-hole tidal pull.
+ * Semi-arcade 2.5D flight integrator in the Y=0 plane with inertial dampeners,
+ * upgradeable thrust multipliers, and steep inverse-cube black-hole tidal pull.
  * Returns true when the ship crosses the Event Horizon and is reset.
  */
 export function stepShipPhysics(
   state: ShipPhysicsState,
   input: ShipControlInput,
-  dt: number
+  dt: number,
+  multipliers?: UpgradeMultipliers
 ): boolean {
   const rSq = state.x * state.x + state.z * state.z;
   if (rSq <= EVENT_HORIZON_RADIUS_SQ) {
@@ -119,12 +121,16 @@ export function stepShipPhysics(
 
   state.bankRoll += (targetBank - state.bankRoll) * Math.min(1, 10.0 * dt);
 
+  const engineMul = multipliers ? multipliers.engine : 1;
+  const boostMul = multipliers ? multipliers.boost : 1;
+
   const isThrusting = input.boost || hasStick;
   if (input.boost) {
-    ax += thrustDirX * BOOST_THRUST_ACCEL;
-    az += thrustDirZ * BOOST_THRUST_ACCEL;
+    const boostAccel = BOOST_THRUST_ACCEL * engineMul * boostMul;
+    ax += thrustDirX * boostAccel;
+    az += thrustDirZ * boostAccel;
   } else if (hasStick) {
-    const accel = NORMAL_THRUST_ACCEL * joyMag;
+    const accel = NORMAL_THRUST_ACCEL * engineMul * joyMag;
     ax += thrustDirX * accel;
     az += thrustDirZ * accel;
   }

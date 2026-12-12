@@ -92,16 +92,63 @@ body {
   color: #e2ecf8;
 }
 
-.hud-telemetry {
+.hud-journal-btn {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  pointer-events: auto;
+  touch-action: manipulation;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(94, 242, 168, 0.4);
+  background: rgba(4, 10, 18, 0.78);
+  color: #9bf5ca;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hud-journal-btn:active {
+  background: rgba(18, 62, 48, 0.85);
+}
+
+.hud-journal-btn:focus-visible {
+  outline: 2px solid #5ef2a8;
+  outline-offset: 2px;
+}
+
+.hud-top-secondary {
   position: fixed;
   top: calc(max(10px, env(safe-area-inset-top)) + 34px);
   left: 50%;
   transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: calc(100vw - 20px);
+  max-width: 640px;
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .hud-top-secondary {
+    top: max(10px, env(safe-area-inset-top));
+    width: auto;
+    gap: 10px;
+  }
+}
+
+.hud-telemetry {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  max-width: calc(100vw - 20px);
-  padding: 6px 12px;
+  gap: 8px;
+  padding: 5px 9px;
   border-radius: 6px;
   background: rgba(4, 8, 16, 0.72);
   border: 1px solid rgba(130, 195, 255, 0.22);
@@ -110,22 +157,29 @@ body {
 
 @media (min-width: 720px) {
   .hud-telemetry {
-    top: max(10px, env(safe-area-inset-top));
-    gap: 18px;
+    gap: 14px;
+    padding: 6px 12px;
   }
 }
 
 .hud-telemetry__cell {
   display: inline-flex;
   align-items: baseline;
-  gap: 5px;
-  font-size: 11px;
+  gap: 4px;
+  font-size: 10.5px;
   line-height: 1.1;
+}
+
+@media (min-width: 720px) {
+  .hud-telemetry__cell {
+    font-size: 11px;
+    gap: 5px;
+  }
 }
 
 .hud-telemetry__label {
   color: rgba(145, 190, 235, 0.72);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
 }
 
 .hud-telemetry__value {
@@ -134,13 +188,13 @@ body {
 }
 
 .hud-telemetry__cell--time {
-  padding-left: 10px;
+  padding-left: 8px;
   border-left: 1px solid rgba(130, 195, 255, 0.22);
 }
 
 .hud-telemetry__time {
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .hud-time--norm {
@@ -156,23 +210,28 @@ body {
 }
 
 .hud-focus-btn {
-  position: fixed;
-  top: max(10px, env(safe-area-inset-top));
-  right: max(10px, env(safe-area-inset-right));
   pointer-events: auto;
   touch-action: manipulation;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: 6px;
   border: 1px solid rgba(116, 212, 255, 0.35);
   background: rgba(4, 8, 16, 0.78);
   color: #9ce1ff;
   font-family: inherit;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: 0.04em;
+  line-height: 1.1;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (min-width: 720px) {
+  .hud-focus-btn {
+    padding: 6px 10px;
+    font-size: 11px;
+  }
 }
 
 .hud-focus-btn:active {
@@ -186,15 +245,12 @@ body {
 
 .hud-alert {
   position: fixed;
-  top: calc(max(10px, env(safe-area-inset-top)) + 74px);
+  top: calc(max(10px, env(safe-area-inset-top)) + 70px);
   left: 50%;
   transform: translate(-50%, -6px);
   opacity: 0;
   padding: 7px 14px;
   border-radius: 6px;
-  background: rgba(34, 8, 10, 0.86);
-  border: 1px solid rgba(255, 107, 107, 0.55);
-  color: #ffd3d3;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -206,15 +262,76 @@ body {
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-@media (min-width: 720px) {
+@media (min-width: 960px) {
   .hud-alert {
-    top: calc(max(10px, env(safe-area-inset-top)) + 42px);
+    top: calc(max(10px, env(safe-area-inset-top)) + 44px);
   }
+}
+
+.hud-alert--danger {
+  background: rgba(34, 8, 10, 0.88);
+  border: 1px solid rgba(255, 107, 107, 0.6);
+  color: #ffd3d3;
+}
+
+.hud-alert--info {
+  background: rgba(6, 28, 34, 0.88);
+  border: 1px solid rgba(94, 242, 168, 0.58);
+  color: #c8ffea;
 }
 
 .hud-alert.is-visible {
   opacity: 1;
   transform: translate(-50%, 0);
+}
+
+/* Screen-edge navigation marker */
+.hud-nav-marker {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  margin-top: -22px;
+  margin-left: -22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  will-change: transform;
+}
+
+.hud-nav-marker.is-visible {
+  opacity: 0.92;
+}
+
+.hud-nav-marker__arrow {
+  width: 22px;
+  height: 22px;
+  color: #5ef2ff;
+  filter: drop-shadow(0 0 6px rgba(62, 240, 255, 0.65));
+}
+
+.hud-nav-marker__arrow svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.hud-nav-marker__dist {
+  margin-top: 1px;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(4, 8, 16, 0.78);
+  border: 1px solid rgba(94, 242, 255, 0.35);
+  color: #c7f9ff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
 /* Bottom thumb-friendly touch controls */
@@ -227,17 +344,17 @@ body {
   justify-content: space-between;
   padding:
     0
-    max(16px, env(safe-area-inset-right))
-    max(18px, env(safe-area-inset-bottom))
-    max(16px, env(safe-area-inset-left));
+    max(14px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
   pointer-events: none;
 }
 
 /* Virtual Joystick (bottom-left) */
 .hud-joystick {
   position: relative;
-  width: 116px;
-  height: 116px;
+  width: 114px;
+  height: 114px;
   border-radius: 50%;
   border: 1px solid rgba(130, 195, 255, 0.34);
   background: radial-gradient(
@@ -306,10 +423,112 @@ body {
   will-change: transform;
 }
 
-/* BOOST tactical button (bottom-right) */
+/* Bottom-right SCAN + BOOST group */
+.hud-right-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+@media (min-width: 720px) {
+  .hud-right-actions {
+    gap: 14px;
+  }
+}
+
+.hud-scan-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(94, 242, 168, 0.28);
+  background: radial-gradient(
+    circle,
+    rgba(10, 34, 42, 0.64) 0%,
+    rgba(4, 10, 18, 0.82) 78%
+  );
+  color: rgba(175, 245, 235, 0.65);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.16s ease, transform 0.1s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+@media (min-width: 720px) {
+  .hud-scan-btn {
+    width: 82px;
+    height: 82px;
+    font-size: 12px;
+  }
+}
+
+.hud-scan-btn.is-standby {
+  opacity: 0.42;
+}
+
+.hud-scan-btn.is-ready {
+  opacity: 1;
+  border-color: rgba(94, 242, 255, 0.72);
+  color: #cffcff;
+  box-shadow: 0 0 14px rgba(62, 240, 255, 0.3);
+}
+
+.hud-scan-btn.is-scanning {
+  transform: scale(0.96);
+  border-color: #5ef2a8;
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(94, 242, 168, 0.55);
+}
+
+.hud-scan-btn:focus-visible {
+  outline: 2px solid #5ef2a8;
+  outline-offset: 3px;
+}
+
+.hud-scan-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+
+.hud-scan-ring__track {
+  fill: none;
+  stroke: rgba(130, 195, 255, 0.16);
+  stroke-width: 4;
+}
+
+.hud-scan-ring__progress {
+  fill: none;
+  stroke: #5ef2a8;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.hud-scan-btn__label {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* BOOST tactical button */
 .hud-boost-btn {
-  width: 84px;
-  height: 84px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   border: 1.5px solid rgba(116, 212, 255, 0.45);
   background: radial-gradient(
@@ -319,16 +538,23 @@ body {
   );
   color: #bfeaff;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   letter-spacing: 0.08em;
   cursor: pointer;
-  pointer-events: auto;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.1s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+@media (min-width: 720px) {
+  .hud-boost-btn {
+    width: 84px;
+    height: 84px;
+    font-size: 13px;
+  }
 }
 
 .hud-boost-btn.is-active,
@@ -347,4 +573,276 @@ body {
 .hud-boost-btn:focus-visible {
   outline: 2px solid #74d4ff;
   outline-offset: 3px;
+}
+
+/* Native <dialog> Expedition Journal & Upgrades Modal */
+.exp-modal {
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(82dvh, 640px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid rgba(116, 212, 255, 0.34);
+  border-radius: 10px;
+  background: rgba(6, 11, 22, 0.92);
+  color: #e2ecf8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.exp-modal[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.exp-modal:modal {
+  overscroll-behavior: contain;
+}
+
+.exp-modal::backdrop {
+  background: rgba(2, 6, 16, 0.78);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.exp-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid rgba(130, 195, 255, 0.2);
+}
+
+.exp-modal__title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exp-modal__title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #eef6ff;
+}
+
+.exp-modal__data {
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(94, 242, 168, 0.4);
+  background: rgba(14, 46, 38, 0.65);
+  color: #7df7be;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.exp-modal__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  min-height: 36px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 195, 255, 0.28);
+  background: rgba(10, 18, 34, 0.8);
+  color: #cfe6ff;
+  font-family: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.exp-modal__close:focus-visible {
+  outline: 2px solid #74d4ff;
+  outline-offset: 2px;
+}
+
+.exp-modal__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px 14px;
+  border-bottom: 1px solid rgba(130, 195, 255, 0.16);
+}
+
+.exp-modal__tab {
+  min-height: 40px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(130, 195, 255, 0.24);
+  background: rgba(8, 14, 28, 0.7);
+  color: rgba(206, 226, 248, 0.78);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+
+.exp-modal__tab.is-active {
+  border-color: #74d4ff;
+  background: rgba(24, 62, 96, 0.55);
+  color: #ffffff;
+}
+
+.exp-modal__tab:focus-visible {
+  outline: 2px solid #74d4ff;
+  outline-offset: 2px;
+}
+
+.exp-modal__body {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exp-card {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(130, 195, 255, 0.2);
+  background: rgba(8, 14, 28, 0.65);
+}
+
+.exp-card.is-unlocked {
+  border-color: rgba(94, 242, 168, 0.35);
+  background: rgba(8, 22, 24, 0.58);
+}
+
+.exp-card--complete {
+  border-color: rgba(94, 242, 168, 0.65);
+  background: rgba(12, 40, 34, 0.7);
+}
+
+.exp-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.exp-card__title {
+  margin: 0;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #eef6ff;
+}
+
+.exp-card__badge {
+  flex-shrink: 0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid rgba(130, 195, 255, 0.3);
+  color: #9ce1ff;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.exp-card__badge.is-unlocked {
+  border-color: rgba(94, 242, 168, 0.45);
+  color: #7df7be;
+}
+
+.exp-card__badge.is-moderate {
+  border-color: rgba(255, 196, 87, 0.45);
+  color: #ffd07a;
+}
+
+.exp-card__badge.is-extreme {
+  border-color: rgba(255, 132, 87, 0.55);
+  color: #ffb085;
+}
+
+.exp-card__text {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.48;
+  color: rgba(214, 228, 245, 0.84);
+}
+
+.exp-upgrade__bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.exp-upgrade__levels {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.exp-upgrade__bar {
+  width: 20px;
+  height: 6px;
+  border-radius: 2px;
+  background: rgba(130, 195, 255, 0.2);
+}
+
+.exp-upgrade__bar.is-filled {
+  background: #5ef2a8;
+  box-shadow: 0 0 6px rgba(94, 242, 168, 0.45);
+}
+
+.exp-upgrade__buy {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid rgba(116, 212, 255, 0.55);
+  background: rgba(18, 54, 84, 0.72);
+  color: #eaf7ff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exp-upgrade__buy:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.exp-upgrade__buy:focus-visible {
+  outline: 2px solid #74d4ff;
+  outline-offset: 2px;
+}
+
+.exp-modal__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 14px;
+  border-top: 1px solid rgba(130, 195, 255, 0.16);
+}
+
+.exp-modal__reset {
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 107, 107, 0.35);
+  background: rgba(34, 10, 14, 0.6);
+  color: #ffb8b8;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.exp-modal__reset.is-armed {
+  border-color: #ff6b6b;
+  background: rgba(110, 20, 26, 0.85);
+  color: #ffffff;
+}
+
+.exp-modal__reset:focus-visible {
+  outline: 2px solid #ff6b6b;
+  outline-offset: 2px;
 }
