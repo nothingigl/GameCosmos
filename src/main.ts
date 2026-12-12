@@ -24,10 +24,10 @@ const hud = new HudController({
 spaceScene = new SpaceScene({
   container: appContainer,
   initialFocusMode: initialFocus,
-  getControlInput: () => hud.input,
+  getRawInput: () => hud.rawInput,
   onTelemetry: (data, nowMs) => hud.updateTelemetry(data, nowMs),
   onHorizonReset: () => {
-    hud.resetThrottle();
+    hud.resetControls();
     hud.showHorizonResetAlert();
   },
   onFrame: (nowMs) => fpsCounter.tick(nowMs),

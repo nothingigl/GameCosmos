@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { starfieldShader } from '../shaders';
 
 const DEFAULT_STAR_COUNT = 1500;
-const MIN_RADIUS = 70;
-const MAX_RADIUS = 180;
+const MIN_RADIUS = 180;
+const MAX_RADIUS = 360;
 
 interface SpectralEntry {
   readonly weight: number;

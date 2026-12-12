@@ -1,15 +1,16 @@
 import { EVENT_HORIZON_RADIUS } from './objects/BlackHole';
 
-export const GRAVITATIONAL_PARAMETER = 36.0;
-export const INITIAL_ORBIT_RADIUS = 9.5;
-export const MAX_THRUST_ACCEL = 1.45;
-export const TURN_SPEED = 2.4;
+export const INITIAL_SHIP_RADIUS = 28.0;
+export const GRAVITY_STRENGTH = 2800.0;
+export const NORMAL_THRUST_ACCEL = 16.0;
+export const BOOST_THRUST_ACCEL = 34.0;
+export const ACTIVE_DAMPING = 1.35;
+export const IDLE_DAMPING = 2.9;
+export const HEADING_TURN_RESPONSE = 9.5;
+export const MAX_ABSOLUTE_SPEED = 38.0;
 export const PHYSICS_FIXED_DT = 1 / 120;
 export const MAX_PHYSICS_SUBSTEPS = 8;
-export const TRAJECTORY_STEPS = 120;
-export const TRAJECTORY_STEP_DT = 0.22;
 
-const TRAJECTORY_SUBSTEPS = 4;
 const EVENT_HORIZON_RADIUS_SQ = EVENT_HORIZON_RADIUS * EVENT_HORIZON_RADIUS;
 
 export interface ShipPhysicsState {
@@ -18,18 +19,22 @@ export interface ShipPhysicsState {
   vx: number;
   vz: number;
   heading: number;
+  bankRoll: number;
+  enginePower: number;
+  boostAmount: number;
 }
 
 export interface ShipControlInput {
-  turn: number;
-  throttle: number;
+  moveX: number;
+  moveZ: number;
+  boost: boolean;
 }
 
 export interface TelemetryData {
   speed: number;
   distance: number;
   timeDilation: number;
-  throttle: number;
+  boosting: boolean;
 }
 
 function clamp(value: number, min: number, max: number): number {
@@ -43,68 +48,114 @@ function wrapAngle(angle: number): number {
   return a;
 }
 
-export function resetToCircularOrbit(state: ShipPhysicsState): void {
-  const circularSpeed = Math.sqrt(GRAVITATIONAL_PARAMETER / INITIAL_ORBIT_RADIUS);
+export function resetShipState(state: ShipPhysicsState): void {
   state.x = 0;
-  state.z = INITIAL_ORBIT_RADIUS;
-  state.vx = circularSpeed;
+  state.z = INITIAL_SHIP_RADIUS;
+  state.vx = 0;
   state.vz = 0;
-  state.heading = Math.PI * 0.5;
+  state.heading = Math.PI;
+  state.bankRoll = 0;
+  state.enginePower = 0;
+  state.boostAmount = 0;
 }
 
 export function createInitialShipState(): ShipPhysicsState {
   const state: ShipPhysicsState = {
     x: 0,
-    z: INITIAL_ORBIT_RADIUS,
+    z: INITIAL_SHIP_RADIUS,
     vx: 0,
     vz: 0,
-    heading: Math.PI * 0.5,
+    heading: Math.PI,
+    bankRoll: 0,
+    enginePower: 0,
+    boostAmount: 0,
   };
-  resetToCircularOrbit(state);
+  resetShipState(state);
   return state;
 }
 
 /**
- * Advances ship state by one fixed timestep using Symplectic Euler in the Y=0 plane.
- * Returns true if the ship crossed the Event Horizon and was reset to circular orbit.
+ * Semi-arcade 2.5D flight integrator in the Y=0 plane with inertial dampeners
+ * and steep inverse-cube black-hole tidal pull.
+ * Returns true when the ship crosses the Event Horizon and is reset.
  */
 export function stepShipPhysics(
   state: ShipPhysicsState,
   input: ShipControlInput,
   dt: number
 ): boolean {
-  const turn = clamp(input.turn, -1, 1);
-  if (turn !== 0) {
-    state.heading = wrapAngle(state.heading + turn * TURN_SPEED * dt);
-  }
-
   const rSq = state.x * state.x + state.z * state.z;
   if (rSq <= EVENT_HORIZON_RADIUS_SQ) {
-    resetToCircularOrbit(state);
+    resetShipState(state);
     return true;
   }
 
   const r = Math.sqrt(rSq);
-  const invR3 = 1 / (rSq * r);
-  let ax = -GRAVITATIONAL_PARAMETER * state.x * invR3;
-  let az = -GRAVITATIONAL_PARAMETER * state.z * invR3;
+  const invR = 1 / r;
+  const gravMag = GRAVITY_STRENGTH / (rSq * r);
+  let ax = -state.x * invR * gravMag;
+  let az = -state.z * invR * gravMag;
 
-  const throttle = clamp(input.throttle, 0, 1);
-  if (throttle > 0) {
-    const thrust = throttle * MAX_THRUST_ACCEL;
-    ax += Math.sin(state.heading) * thrust;
-    az += Math.cos(state.heading) * thrust;
+  const joyMagRaw = Math.sqrt(input.moveX * input.moveX + input.moveZ * input.moveZ);
+  const joyMag = joyMagRaw > 1 ? 1 : joyMagRaw;
+  const hasStick = joyMag > 0.04;
+
+  let targetBank = 0;
+  let thrustDirX = Math.sin(state.heading);
+  let thrustDirZ = Math.cos(state.heading);
+
+  if (hasStick) {
+    const invJoy = 1 / joyMagRaw;
+    thrustDirX = input.moveX * invJoy;
+    thrustDirZ = input.moveZ * invJoy;
+
+    const targetHeading = Math.atan2(thrustDirX, thrustDirZ);
+    const diff = wrapAngle(targetHeading - state.heading);
+    state.heading = wrapAngle(
+      state.heading + diff * Math.min(1, HEADING_TURN_RESPONSE * dt)
+    );
+    targetBank = -clamp(diff, -1.2, 1.2) * 0.42;
   }
 
-  // Symplectic Euler: velocity first, then position using updated velocity
+  state.bankRoll += (targetBank - state.bankRoll) * Math.min(1, 10.0 * dt);
+
+  const isThrusting = input.boost || hasStick;
+  if (input.boost) {
+    ax += thrustDirX * BOOST_THRUST_ACCEL;
+    az += thrustDirZ * BOOST_THRUST_ACCEL;
+  } else if (hasStick) {
+    const accel = NORMAL_THRUST_ACCEL * joyMag;
+    ax += thrustDirX * accel;
+    az += thrustDirZ * accel;
+  }
+
   state.vx += ax * dt;
   state.vz += az * dt;
+
+  const dampingFactor = Math.exp(
+    -(isThrusting ? ACTIVE_DAMPING : IDLE_DAMPING) * dt
+  );
+  state.vx *= dampingFactor;
+  state.vz *= dampingFactor;
+
+  const speedSq = state.vx * state.vx + state.vz * state.vz;
+  if (speedSq > MAX_ABSOLUTE_SPEED * MAX_ABSOLUTE_SPEED) {
+    const scale = MAX_ABSOLUTE_SPEED / Math.sqrt(speedSq);
+    state.vx *= scale;
+    state.vz *= scale;
+  }
+
+  const targetEnginePower = input.boost ? 1 : hasStick ? joyMag : 0;
+  const targetBoostAmount = input.boost ? 1 : 0;
+  state.enginePower += (targetEnginePower - state.enginePower) * Math.min(1, 12.0 * dt);
+  state.boostAmount += (targetBoostAmount - state.boostAmount) * Math.min(1, 10.0 * dt);
+
   state.x += state.vx * dt;
   state.z += state.vz * dt;
 
   const nextRSq = state.x * state.x + state.z * state.z;
   if (nextRSq <= EVENT_HORIZON_RADIUS_SQ) {
-    resetToCircularOrbit(state);
+    resetShipState(state);
     return true;
   }
 
@@ -117,69 +168,4 @@ export function computeTimeDilation(
 ): number {
   const safeDistance = Math.max(distance, 0.0001);
   return Math.sqrt(Math.max(0.01, 1 - schwarzschildRadius / safeDistance));
-}
-
-/**
- * Predicts future ballistic trajectory (gravity + inertia only, zero allocations).
- * Writes XYZ triples into `outPositions` and returns the active vertex count.
- */
-export function predictTrajectory(
-  state: ShipPhysicsState,
-  outPositions: Float32Array,
-  steps: number = TRAJECTORY_STEPS,
-  stepDt: number = TRAJECTORY_STEP_DT,
-  yOffset: number = 0.03
-): number {
-  let x = state.x;
-  let z = state.z;
-  let vx = state.vx;
-  let vz = state.vz;
-
-  outPositions[0] = x;
-  outPositions[1] = yOffset;
-  outPositions[2] = z;
-
-  let vertexCount = 1;
-  const subDt = stepDt / TRAJECTORY_SUBSTEPS;
-
-  for (let i = 0; i < steps; i += 1) {
-    for (let s = 0; s < TRAJECTORY_SUBSTEPS; s += 1) {
-      const rSq = x * x + z * z;
-      if (rSq <= EVENT_HORIZON_RADIUS_SQ) {
-        const r = Math.max(Math.sqrt(rSq), 0.0001);
-        const clampScale = EVENT_HORIZON_RADIUS / r;
-        const idx = vertexCount * 3;
-        outPositions[idx] = x * clampScale;
-        outPositions[idx + 1] = yOffset;
-        outPositions[idx + 2] = z * clampScale;
-        return vertexCount + 1;
-      }
-
-      const r = Math.sqrt(rSq);
-      const factor = -GRAVITATIONAL_PARAMETER / (rSq * r);
-      vx += x * factor * subDt;
-      vz += z * factor * subDt;
-      x += vx * subDt;
-      z += vz * subDt;
-    }
-
-    const rSqAfter = x * x + z * z;
-    if (rSqAfter <= EVENT_HORIZON_RADIUS_SQ) {
-      const r = Math.max(Math.sqrt(rSqAfter), 0.0001);
-      const clampScale = EVENT_HORIZON_RADIUS / r;
-      const idx = vertexCount * 3;
-      outPositions[idx] = x * clampScale;
-      outPositions[idx + 1] = yOffset;
-      outPositions[idx + 2] = z * clampScale;
-      return vertexCount + 1;
-    }
-
-    const idx = vertexCount * 3;
-    outPositions[idx] = x;
-    outPositions[idx + 1] = yOffset;
-    outPositions[idx + 2] = z;
-    vertexCount += 1;
-  }
-
-  return vertexCount;
 }
