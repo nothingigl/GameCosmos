@@ -1,0 +1,82 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100vw;
+  width: 100dvw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background: #020308;
+  overscroll-behavior: none;
+}
+
+#app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#app canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.fps-counter {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 10;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(5, 8, 16, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #e6ecf8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.fps-counter__value {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.fps-counter__frame-time {
+  color: rgba(230, 236, 248, 0.72);
+  font-size: 11px;
+}
+
+.fps-counter.fps-good .fps-counter__value {
+  color: #5ef2a8;
+}
+
+.fps-counter.fps-warn .fps-counter__value {
+  color: #ffc457;
+}
+
+.fps-counter.fps-low .fps-counter__value {
+  color: #ff6b6b;
+}
